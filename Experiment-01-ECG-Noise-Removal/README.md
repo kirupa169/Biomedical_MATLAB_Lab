@@ -12,7 +12,9 @@ and high-frequency noise. A band-pass filter is used to emphasize QRS energy.Dif
 integration further enhance the QRS complexes before peak detection.
 
 ## PROCESSING FLOWCHART:
-<img width="1900" height="532" alt="image" src="https://github.com/user-attachments/assets/ca82a830-2c48-4da5-bdbe-3fda0846ccd5" />
+
+<img width="1052" height="272" alt="image" src="https://github.com/user-attachments/assets/515f5369-8f6b-49dc-bbd3-20abf356be6b" />
+
 
 ## PROCEDURE
 1. Load the ECG and inspect its duration and amplitude.
