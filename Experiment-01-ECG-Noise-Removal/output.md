@@ -1,11 +1,20 @@
 FIGURE 1 - RAW ECG SIGNAL
-<img width="1606" height="791" alt="Screenshot 2026-10-26 204319" src="https://github.com/user-attachments/assets/3d5df174-73ca-4426-be25-7e54c7feef41" />
+
+
+<img width="696" height="521" alt="image" src="https://github.com/user-attachments/assets/d2085c51-c479-48a4-9157-6a1ed496e265" />
+
 
 FIGURE 2 - ECG AFTER BASELINE CORRECTION AND SMOOTHING
-<img width="1640" height="785" alt="Screenshot 2026-10-26 204436" src="https://github.com/user-attachments/assets/65e5a74a-5ec7-4240-a118-38897265fc06" />
+
+<img width="692" height="527" alt="image" src="https://github.com/user-attachments/assets/b5ef1f79-b251-4ad1-9cd7-65bb56ee73b6" />
+
 
 FIGURE 3- MOVING-WINDOW INTEGRATED ECG
-<img width="1598" height="792" alt="Screenshot 2026-10-26 204525" src="https://github.com/user-attachments/assets/01e9a4f8-e816-46f6-9873-02dd2e122aee" />
+<img width="698" height="520" alt="image" src="https://github.com/user-attachments/assets/df6a228c-1342-4838-92df-a79b23ce0e71" />
+
+
 
 FIGURE 4 - FILTERED ECG WITH DETECTED QRS CANDIDATES
-<img width="1582" height="788" alt="Screenshot 2026-10-26 204635" src="https://github.com/user-attachments/assets/ec5ea75f-3c7c-4c27-a0fe-7b31619f748c" />
+
+<img width="700" height="525" alt="image" src="https://github.com/user-attachments/assets/64deefe9-036f-443e-8907-1f10126e540f" />
+
