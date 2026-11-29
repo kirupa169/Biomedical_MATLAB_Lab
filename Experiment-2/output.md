@@ -1,14 +1,23 @@
 ## FIGURE 1 - RAW EEG SIGNAL
-<img width="1651" height="780" alt="Screenshot 2026-11-02 083631" src="https://github.com/user-attachments/assets/24438968-1c5c-4289-8f1b-0f4655f3a476" />
+
+<img width="696" height="522" alt="image" src="https://github.com/user-attachments/assets/2d9554b3-024f-4c73-b742-ce9d07fb9b8e" />
+
 
 ## FIGURE 2 - DETENDED EEG
-<img width="1607" height="785" alt="Screenshot 2026-11-02 083712" src="https://github.com/user-attachments/assets/c9b73582-3bd8-4aef-b854-20175126ed1a" />
+
+<img width="702" height="521" alt="image" src="https://github.com/user-attachments/assets/c972986b-0e93-4fec-abd6-86022241c831" />
+
 
 ## FIGURE 3 - EEG POWER SPECTRAL DENSITY
-<img width="1598" height="752" alt="Screenshot 2026-11-02 083752" src="https://github.com/user-attachments/assets/92cbeda9-e269-430c-81e3-4569059a35fa" />
+
+<img width="693" height="523" alt="image" src="https://github.com/user-attachments/assets/53470bab-93f3-438f-b82a-1020370e2078" />
+
 
 ## FIGURE 4 -ABSOLUTE EEG BAND POWER
-<img width="1651" height="742" alt="image" src="https://github.com/user-attachments/assets/21281d69-711e-4dc9-b721-bebbe85dea4c" />
+<img width="701" height="522" alt="image" src="https://github.com/user-attachments/assets/6a7c7e79-8577-419f-813a-e7a8ee5d5e6e" />
+
 
 ## FIGURE 5 - RELATIVE EEG POWER
-<img width="1571" height="762" alt="image" src="https://github.com/user-attachments/assets/6ae8600e-4866-4fec-9c5e-0a2b0b8410d7" />
+
+<img width="693" height="517" alt="image" src="https://github.com/user-attachments/assets/11a25ba0-b3bd-46dc-add3-8f1ca38aeba9" />
+
