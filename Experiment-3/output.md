@@ -1,14 +1,23 @@
 ## FIGURE 1 - ORIGINAL IMAGE
-<img width="822" height="556" alt="image" src="https://github.com/user-attachments/assets/6541a0db-66b5-468c-a116-5038b1db343d" />
+
+<img width="697" height="521" alt="image" src="https://github.com/user-attachments/assets/9a0cb6c6-5302-4b62-92a5-6bb7e986f421" />
+
 
 ## FIGURE 2 - THRESHOLD SEGMENTATION
-<img width="695" height="555" alt="image" src="https://github.com/user-attachments/assets/8c12f00f-8aee-43b1-b5d3-6694eaeb7fa5" />
+
+<img width="697" height="518" alt="image" src="https://github.com/user-attachments/assets/aba01bb7-316d-4ad7-9ed5-7d0e018750cb" />
+
 
 ## FIGURE 3 - REGION GROWING
-<img width="660" height="566" alt="image" src="https://github.com/user-attachments/assets/86b8faae-cbd6-4688-b904-816f64fcfd6b" />
+
+<img width="698" height="517" alt="image" src="https://github.com/user-attachments/assets/4682f920-d232-4028-bc7f-3bc09d848598" />
+
 
 ## FIGURE 4 - SEGMENTATION COMPARISON
-<img width="852" height="477" alt="image" src="https://github.com/user-attachments/assets/df2bbc96-b250-4ef4-a378-66958a376a43" />
+
+<img width="697" height="521" alt="image" src="https://github.com/user-attachments/assets/c1e8241b-0a20-4be3-8611-f3d0a1db1f76" />
 
 ## FIGURE 5 -  SEGMENTATION OVERLAY
-<img width="627" height="535" alt="image" src="https://github.com/user-attachments/assets/87ef5fcb-e2fb-4097-b7af-f1f5dfce384f" />
+
+<img width="700" height="523" alt="image" src="https://github.com/user-attachments/assets/de00daad-0625-48b6-8b69-bf47cfa5cc73" />
+
