@@ -1,4 +1,5 @@
 ## EXPERIMENT 5:Disease Classification Using Biomedical Datasets
+
 ## AIM:
 To classify biomedical observations into disease classes using supervised machine learning.
 
@@ -29,13 +30,20 @@ decision-tree training, prediction and performance evaluation.
 7. Predict the test set.
 8. Calculate accuracy and class-wise metrics. 9. Display the confusion matrix and tree.
 ## OBSERVATIONS:
+No.	Observation	Recorded value
+1	Total samples:	300
+2	Number of predictors:	5
+3	Training / Testing samples:240 / 60
+4	Correct predictions:	57 / 60
+5	Test accuracy:	95.00%
 
 
 ## RESULT:
 The experiment was performed successfully using MATLAB.
 The input was processed according to the stated method and the expected biomedical output was obtained.
 
-## EEG FREQUENCY BAND RESULTS
+
 
 
 ## FINAL RESULT/VALUE:
+The Decision Tree Classifier achieved 95.00% accuracy by correctly classifying 57 out of 60 test samples.
