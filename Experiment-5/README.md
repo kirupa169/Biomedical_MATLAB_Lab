@@ -31,11 +31,11 @@ decision-tree training, prediction and performance evaluation.
 8. Calculate accuracy and class-wise metrics. 9. Display the confusion matrix and tree.
 ## OBSERVATIONS:
 No.	Observation	Recorded value
-1	Total samples:	300
-2	Number of predictors:	5
-3	Training / Testing samples:240 / 60
-4	Correct predictions:	57 / 60
-5	Test accuracy:	95.00%
+1.	Total samples:	300.
+2.  Number of predictors:	5.
+3.	Training / Testing samples:240 / 60.
+4.	Correct predictions:	57 / 60.
+5.	Test accuracy:	95.00%.
 
 
 ## RESULT:
