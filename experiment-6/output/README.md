@@ -1,1 +1,0 @@
-Stimulation of heart dynamics
