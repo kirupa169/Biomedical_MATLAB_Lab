@@ -1,1 +1,0 @@
-Disease Classification Output Images
