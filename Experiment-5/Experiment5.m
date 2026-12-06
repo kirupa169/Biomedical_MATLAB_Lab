@@ -1,31 +1,27 @@
-
-%% EXPERIMENT 5: DISEASE CLASSIFICATION USING BIOMEDICAL DATASETS
-% Complete program:
-% 1. Generate a simulated biomedical input dataset
-% 2. Save and load the CSV dataset
-% 3. Select numerical biomedical predictors
-% 4. Handle missing values
-% 5. Divide data into training and testing sets
-% 6. Train a Decision Tree classifier
-% 7. Predict disease classes
-% 8. Calculate classification accuracy
-% 9. Generate confusion matrix
-% 10. Calculate class-wise performance metrics
-% 11. Visualize the trained decision tree
-% 12. Plot biomedical feature distributions
-%
-% This program uses synthetic biomedical data for demonstration.
+%% EXPERIMENT 5 - DISEASE CLASSIFICATION USING BIOMEDICAL DATASETS
+% Complete runnable example
+% Generates synthetic biomedical data, saves and reloads it,
+% trains a decision tree, and evaluates test predictions.
 
 clear;
 close all;
 clc;
 
-%% STEP 1: CREATE A SIMULATED BIOMEDICAL INPUT DATASET
-
 rng(10);
 
+fprintf('EXPERIMENT 5: DISEASE CLASSIFICATION\n');
+
+%% 1. GENERATE SAMPLE BIOMEDICAL DATASET
+% Features:
+% Age, Glucose, Cholesterol, BMI, BloodPressure
+%
+% Class labels:
+% Healthy, ModerateRisk, HighRisk
+%
+% These are synthetic teaching data, not real patient measurements.
+
 nPerClass = 100;
-n = 3*nPerClass;
+n = 3 * nPerClass;
 
 Age = zeros(n,1);
 Glucose = zeros(n,1);
@@ -34,275 +30,256 @@ BMI = zeros(n,1);
 BloodPressure = zeros(n,1);
 Disease = cell(n,1);
 
-% Healthy class
+% Healthy group
 idx1 = 1:nPerClass;
-
 Age(idx1) = 25 + 10*randn(nPerClass,1);
 Glucose(idx1) = 85 + 8*randn(nPerClass,1);
 Cholesterol(idx1) = 170 + 18*randn(nPerClass,1);
 BMI(idx1) = 22 + 2.5*randn(nPerClass,1);
 BloodPressure(idx1) = 112 + 8*randn(nPerClass,1);
-
 Disease(idx1) = {'Healthy'};
 
-% Moderate risk class
+% Moderate-risk group
 idx2 = nPerClass+1:2*nPerClass;
-
 Age(idx2) = 45 + 10*randn(nPerClass,1);
 Glucose(idx2) = 120 + 12*randn(nPerClass,1);
 Cholesterol(idx2) = 205 + 20*randn(nPerClass,1);
 BMI(idx2) = 28 + 3*randn(nPerClass,1);
 BloodPressure(idx2) = 130 + 10*randn(nPerClass,1);
-
 Disease(idx2) = {'ModerateRisk'};
 
-% High risk class
+% High-risk group
 idx3 = 2*nPerClass+1:3*nPerClass;
-
 Age(idx3) = 58 + 9*randn(nPerClass,1);
 Glucose(idx3) = 165 + 18*randn(nPerClass,1);
 Cholesterol(idx3) = 240 + 22*randn(nPerClass,1);
 BMI(idx3) = 34 + 4*randn(nPerClass,1);
 BloodPressure(idx3) = 150 + 12*randn(nPerClass,1);
-
 Disease(idx3) = {'HighRisk'};
 
-% Limit values to reasonable simulated ranges
+% Keep generated values within plausible teaching ranges
 Age = min(max(Age,18),85);
 Glucose = min(max(Glucose,60),250);
 Cholesterol = min(max(Cholesterol,100),350);
 BMI = min(max(BMI,15),50);
 BloodPressure = min(max(BloodPressure,80),220);
 
-% Create biomedical table
-T = table(Age,Glucose,Cholesterol,BMI,BloodPressure, ...
-    categorical(Disease),'VariableNames', ...
-    {'Age','Glucose','Cholesterol','BMI', ...
-    'BloodPressure','Disease'});
+% Combine features and label
+T = table(Age, Glucose, Cholesterol, BMI, ...
+    BloodPressure, categorical(Disease), ...
+    'VariableNames', {'Age','Glucose','Cholesterol', ...
+    'BMI','BloodPressure','Disease'});
 
-% Introduce a few missing values
+% Add a few missing feature values to demonstrate cleaning
 T.Glucose([12 145 278]) = NaN;
 T.BMI([45 198]) = NaN;
 
-%% STEP 2: SAVE AND LOAD THE BIOMEDICAL DATASET
+%% 2. SAVE AND RELOAD THE DATASET
+writetable(T, 'biomedical_dataset.csv');
+fprintf('Dataset saved as biomedical_dataset.csv\n');
 
-filename = 'biomedical_dataset.csv';
+T = readtable('biomedical_dataset.csv');
 
-writetable(T,filename);
+fprintf('Number of samples: %d\n', height(T));
+fprintf('Number of variables: %d\n', width(T));
 
-fprintf('STEP 1: Biomedical dataset created successfully.\n');
-fprintf('File name: %s\n',filename);
+disp('First five rows of the dataset:');
+disp(T(1:5,:));
 
-T = readtable(filename);
+%% 3. SEPARATE FEATURES AND LABELS
+X = [T.Age, T.Glucose, T.Cholesterol, ...
+     T.BMI, T.BloodPressure];
 
-fprintf('\nSTEP 2: Biomedical dataset loaded successfully.\n');
-fprintf('Total samples = %d\n',height(T));
-fprintf('Total columns = %d\n',width(T));
+%Y = T.Disease;
+Y = categorical(T.Disease);
+% ...
+classes = categories(Y);
 
-%% STEP 3: SELECT NUMERICAL BIOMEDICAL PREDICTORS
 
-labelName = 'Disease';
+featureNames = {'Age','Glucose','Cholesterol', ...
+                'BMI','BloodPressure'};
 
-Y = categorical(T.(labelName));
+%% 4. SPLIT INTO TRAINING AND TEST SETS
+% Stratified split: each disease class contributes approximately
+% 80% of its observations to training and 20% to testing.
 
-T.(labelName) = [];
-
-isNumeric = varfun(@isnumeric,T,'OutputFormat','uniform');
-
-if ~any(isNumeric)
-    error('No numerical predictors found.');
-end
-
-X = table2array(T(:,isNumeric));
-
-featureNames = T.Properties.VariableNames(isNumeric);
-
-fprintf('\nSTEP 3: Numerical predictors selected successfully.\n');
-fprintf('Number of predictors = %d\n',size(X,2));
-
-%% STEP 4: HANDLE MISSING VALUES
-
-for j = 1:size(X,2)
-
-    column = X(:,j);
-
-    validValues = column(~isnan(column));
-
-    if isempty(validValues)
-        error('A predictor column contains only missing values.');
-    end
-
-    column(isnan(column)) = median(validValues);
-
-    X(:,j) = column;
-
-end
-
-fprintf('\nSTEP 4: Missing values handled successfully.\n');
-
-%% STEP 5: DIVIDE DATA INTO TRAINING AND TESTING SETS
-
-rng(1);
+trainIdx = false(height(T),1);
+testIdx = false(height(T),1);
 
 classes = categories(Y);
 
-trainIdx = false(length(Y),1);
-testIdx = false(length(Y),1);
-
-for k = 1:numel(classes)
-
-    classIdx = find(Y == classes{k});
-
+for c = 1:numel(classes)
+    classIdx = find(Y == classes{c});
     classIdx = classIdx(randperm(numel(classIdx)));
 
-    nTrain = floor(0.80*numel(classIdx));
+    nTrain = floor(0.80 * numel(classIdx));
 
     trainIdx(classIdx(1:nTrain)) = true;
-
     testIdx(classIdx(nTrain+1:end)) = true;
-
 end
 
-Xtrain = X(trainIdx,:);
-Ytrain = Y(trainIdx);
+XTrain = X(trainIdx,:);
+YTrain = Y(trainIdx);
 
-Xtest = X(testIdx,:);
-Ytest = Y(testIdx);
+XTest = X(testIdx,:);
+YTest = Y(testIdx);
 
-fprintf('\nSTEP 5: Training and testing partition completed.\n');
-fprintf('Training samples = %d\n',size(Xtrain,1));
-fprintf('Testing samples = %d\n',size(Xtest,1));
+fprintf('\nTraining samples: %d\n', sum(trainIdx));
+fprintf('Testing samples: %d\n', sum(testIdx));
 
-%% STEP 6: TRAIN DECISION TREE CLASSIFIER
+%% 5. HANDLE MISSING VALUES USING TRAINING MEDIANS
+% Estimate each feature's median from training data only.
+% Apply those same values to training and test data.
 
-model = fitctree(Xtrain,Ytrain, ...
-    'MaxNumSplits',20, ...
-    'MinLeafSize',5);
+medians = zeros(1,size(XTrain,2));
 
-fprintf('\nSTEP 6: Decision Tree training completed.\n');
+for j = 1:size(XTrain,2)
+    validValues = XTrain(~isnan(XTrain(:,j)),j);
 
-%% STEP 7: PREDICT TEST DATA
+    if isempty(validValues)
+        medians(j) = 0;
+    else
+        medians(j) = median(validValues);
+    end
 
-Ypred = predict(model,Xtest);
+    missingTrain = isnan(XTrain(:,j));
+    XTrain(missingTrain,j) = medians(j);
 
-fprintf('\nSTEP 7: Disease prediction completed.\n');
+    missingTest = isnan(XTest(:,j));
+    XTest(missingTest,j) = medians(j);
+end
 
-%% STEP 8: CALCULATE CLASSIFICATION ACCURACY
+fprintf('\nMissing values handled using training medians.\n');
 
-correctCount = sum(Ypred == Ytest);
+%% 6. TRAIN THE DECISION TREE CLASSIFIER
+% Requires Statistics and Machine Learning Toolbox.
 
-totalTest = numel(Ytest);
+treeModel = fitctree(XTrain, YTrain, ...
+    'PredictorNames', featureNames, ...
+    'MaxNumSplits', 20, ...
+    'MinLeafSize', 5);
 
-accuracy = 100*correctCount/totalTest;
+fprintf('Decision tree training completed.\n');
 
-fprintf('\nSTEP 8: CLASSIFICATION OBSERVATIONS\n');
+%% 7. PREDICT THE TEST DATA
+YPred = predict(treeModel, XTest);
 
-fprintf('Correct predictions = %d\n',correctCount);
-fprintf('Total test samples = %d\n',totalTest);
-fprintf('Test accuracy = %.2f %%\n',accuracy);
+%% 8. CALCULATE CLASSIFICATION ACCURACY
+correctCount = sum(YPred == YTest);
+totalTest = numel(YTest);
+accuracy = 100 * correctCount / totalTest;
 
-%% STEP 9: GENERATE CONFUSION MATRIX
+fprintf('\n===== CLASSIFICATION RESULTS =====\n');
+fprintf('Correct predictions: %d\n', correctCount);
+fprintf('Total test samples: %d\n', totalTest);
+fprintf('Test accuracy: %.2f%%\n', accuracy);
 
-figure('Name','Confusion Matrix');
+%% 9. CONFUSION MATRIX
+% Rows = actual class; columns = predicted class.
 
-confusionchart(Ytest,Ypred);
+classNames = categories(Y);
+numClasses = numel(classNames);
 
-title('Disease Classification Confusion Matrix');
+C = zeros(numClasses,numClasses);
 
-%% STEP 10: CALCULATE CLASS-WISE PERFORMANCE METRICS
+for i = 1:numel(YTest)
+    actual = find(strcmp(classNames, char(YTest(i))),1);
+    predicted = find(strcmp(classNames, char(YPred(i))),1);
 
-classes = categories(Ytest);
+    C(actual,predicted) = C(actual,predicted) + 1;
+end
 
-numClasses = numel(classes);
+figure('Name','Disease Classification Confusion Matrix');
+imagesc(C);
+axis image;
+colorbar;
+
+xticks(1:numClasses);
+yticks(1:numClasses);
+xticklabels(classNames);
+yticklabels(classNames);
+xlabel('Predicted Class');
+ylabel('Actual Class');
+title(sprintf('Confusion Matrix - Accuracy %.2f%%',accuracy));
+
+for i = 1:numClasses
+    for j = 1:numClasses
+        text(j,i,num2str(C(i,j)), ...
+            'HorizontalAlignment','center', ...
+            'FontWeight','bold');
+    end
+end
+
+%% 10. CLASS-WISE PERFORMANCE
+fprintf('\n===== CLASS-WISE METRICS =====\n');
 
 precision = zeros(numClasses,1);
 recall = zeros(numClasses,1);
 F1 = zeros(numClasses,1);
 
-for k = 1:numClasses
+for c = 1:numClasses
+    TP = C(c,c);
+    FP = sum(C(:,c)) - TP;
+    FN = sum(C(c,:)) - TP;
 
-    c = classes{k};
+    if TP + FP > 0
+        precision(c) = TP / (TP + FP);
+    end
 
-    TP = sum(Ytest == c & Ypred == c);
+    if TP + FN > 0
+        recall(c) = TP / (TP + FN);
+    end
 
-    FP = sum(Ytest ~= c & Ypred == c);
+    if precision(c) + recall(c) > 0
+        F1(c) = 2 * precision(c) * recall(c) / ...
+            (precision(c) + recall(c));
+    end
 
-    FN = sum(Ytest == c & Ypred ~= c);
-
-    precision(k) = TP/max(TP+FP,1);
-
-    recall(k) = TP/max(TP+FN,1);
-
-    F1(k) = 2*precision(k)*recall(k)/ ...
-        max(precision(k)+recall(k),eps);
-
+    fprintf('%s: Precision = %.3f, Recall = %.3f, F1 = %.3f\n', ...
+        classNames{c}, precision(c), recall(c), F1(c));
 end
 
-Metrics = table(classes,precision,recall,F1);
+%% 11. DISPLAY THE TRAINED DECISION TREE
+figure('Name','Trained Decision Tree');
+view(treeModel,'Mode','graph');
+title('Decision Tree for Biomedical Classification');
 
-fprintf('\nSTEP 10: CLASS-WISE PERFORMANCE METRICS\n');
-
-disp(Metrics);
-
-%% STEP 11: VISUALIZE THE TRAINED DECISION TREE
-
-figure('Name','Decision Tree');
-
-view(model,'Mode','graph');
-
-title('Trained Decision Tree Classifier');
-
-%% STEP 12: PLOT BIOMEDICAL FEATURE DISTRIBUTIONS
-
+%% 12. PLOT FEATURE DISTRIBUTIONS
 figure('Name','Biomedical Feature Distributions');
 
 subplot(2,2,1);
 histogram(T.Age);
 title('Age Distribution');
-xlabel('Age');
+xlabel('Age (years)');
 ylabel('Count');
 grid on;
 
 subplot(2,2,2);
 histogram(T.Glucose);
 title('Glucose Distribution');
-xlabel('Glucose');
+xlabel('Glucose (synthetic units)');
 ylabel('Count');
 grid on;
 
 subplot(2,2,3);
 histogram(T.Cholesterol);
 title('Cholesterol Distribution');
-xlabel('Cholesterol');
+xlabel('Cholesterol (synthetic units)');
 ylabel('Count');
 grid on;
 
 subplot(2,2,4);
 histogram(T.BMI);
 title('BMI Distribution');
-xlabel('BMI');
+xlabel('BMI (kg/m^2)');
 ylabel('Count');
 grid on;
 
-%% STEP 13: DISPLAY FINAL RESULTS
+%% 13. SAVE MODEL AND RESULTS
+save('Exp5_results.mat', 'treeModel', 'C', 'accuracy', ...
+    'precision', 'recall', 'F1', 'classNames', ...
+    'featureNames', 'medians');
 
-fprintf('\n========================================\n');
-fprintf('     EXPERIMENT 5: FINAL RESULTS\n');
-fprintf('========================================\n');
-
-fprintf('Input file = %s\n',filename);
-fprintf('Total samples = %d\n',height(T));
-fprintf('Number of predictors = %d\n',size(X,2));
-fprintf('Training samples = %d\n',size(Xtrain,1));
-fprintf('Testing samples = %d\n',size(Xtest,1));
-fprintf('Correct predictions = %d\n',correctCount);
-fprintf('Classification accuracy = %.2f %%\n',accuracy);
-
-fprintf('\nDisease classes:\n');
-
-for k = 1:numClasses
-    fprintf('%s\n',classes{k});
-end
-
-fprintf('========================================\n');
+fprintf('\nDataset saved: biomedical_dataset.csv\n');
+fprintf('Results saved: Exp5_results.mat\n');
 fprintf('Experiment 5 completed successfully.\n');
